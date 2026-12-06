@@ -92,7 +92,10 @@ export default function Verify() {
         if (error.message == 'limit') {
           // 요청 한도 초과: 직접 체크 허용
           setResult({ type: 'limit' });
-        } else if (error.message == 'parse' || error.name == 'SyntaxError') {
+        } else if (error.message == 'gemini') {
+          // Gemini가 에러를 보냄: 이유를 같이 보여준다.
+          setResult({ type: 'fail', reason: '판정을 받지 못했어요. (' + error.detail + ')' });
+        } else if (error.name == 'SyntaxError') {
           // 답을 못 읽음: 판정 실패로 처리
           setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
         } else {

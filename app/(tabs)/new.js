@@ -47,6 +47,7 @@ export default function NewHabit() {
       })
       .catch(function (error) {
         console.log('가이드 생성 실패', error);
+        Alert.alert('AI 가이드를 만들지 못해 기본 가이드로 심었어요', error.detail || String(error));
         savePlant(dayNumber, '습관을 하는 모습을 찍어주세요', [name.trim()]);
       });
   }
