@@ -1,14 +1,234 @@
-import { Text, View, TouchableOpacity } from 'react-native';
-import { router } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { loadData, saveData } from '../lib/storage';
+import { todayString, todayCount } from '../lib/growth';
+import { conditions } from '../data/conditions';
+import { colors, fonts } from '../data/colors';
 
 export default function Verify() {
+  const mydata = useLocalSearchParams();
+  const [plant, setPlant] = useState(null);
+  const [records, setRecords] = useState({});
+  const [condition, setCondition] = useState('');
+
+  async function load() {
+    var plants = await loadData('plants', []);
+    for (var i = 0; i < plants.length; i++) {
+      if (plants[i].id == mydata.id) {
+        setPlant(plants[i]);
+      }
+    }
+    setRecords(await loadData('records', {}));
+
+    // 오늘의 조건: 하루에 1개만 뽑아서 저장해 둔다.
+    var today = todayString();
+    var saved = await loadData('condition', null);
+    if (saved == null || saved.date != today) {
+      var text = conditions[Math.floor(Math.random() * conditions.length)];
+      saved = { date: today, text: text };
+      await saveData('condition', saved);
+    }
+    setCondition(saved.text);
+  }
+
+  useEffect(function () {
+    load();
+  }, []);
+
+  if (plant == null) {
+    return <View style={styles.container} />;
+  }
+
+  var left = plant.perDay - todayCount(records, plant.id);
+
   return (
-    <View style={{ flex: 1, padding: 20, paddingTop: 60 }}>
-      <TouchableOpacity onPress={function () { router.back(); }}>
-        <Ionicons name="chevron-back" size={28} color="black" />
-      </TouchableOpacity>
-      <Text style={{ fontSize: 24, fontWeight: 'bold' }}>사진 인증</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={function () { router.back(); }}>
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={styles.title}>{plant.name} 인증</Text>
+        <View style={{ width: 28 }} />
+      </View>
+
+      <View style={styles.guide}>
+        <Text style={styles.guideLabel}>photo guide</Text>
+        <Text style={styles.guideText}>{plant.photoGuide}</Text>
+        <View style={styles.chips}>
+          {plant.checkItems.map(function (item) {
+            return (
+              <View key={item} style={styles.chip}>
+                <Text style={styles.chipText}>{item}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.condition}>
+        <View style={styles.conditionBadge}>
+          <Text style={styles.conditionBadgeText}>오늘의 조건</Text>
+        </View>
+        <Text style={styles.conditionText}>{condition}</Text>
+      </View>
+
+      <View style={styles.camera}>
+        <Text style={styles.cameraText}>[카메라 미리보기]</Text>
+        <Text style={styles.cameraSub}>갤러리 업로드는 지원하지 않아요</Text>
+      </View>
+
+      <View style={styles.bottom}>
+        <Text style={styles.left}>남은 인증{'\n'}{left}회</Text>
+        <TouchableOpacity style={styles.shutter}>
+          <View style={styles.shutterInner} />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.flip}>
+          <Ionicons name="camera-reverse-outline" size={24} color={colors.text} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+    paddingTop: 60,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    fontFamily: fonts.bold,
+    color: colors.text,
+  },
+  guide: {
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+  },
+  guideLabel: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.subText,
+  },
+  guideText: {
+    marginTop: 4,
+    fontSize: 15,
+    fontFamily: fonts.regular,
+    color: colors.text,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 8,
+  },
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginRight: 6,
+    marginTop: 4,
+    borderRadius: 12,
+    backgroundColor: colors.pointSoft,
+  },
+  chipText: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.text,
+  },
+  condition: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.cardSoft,
+  },
+  conditionBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginRight: 10,
+    borderRadius: 6,
+    backgroundColor: colors.point,
+  },
+  conditionBadgeText: {
+    fontSize: 11,
+    fontFamily: fonts.regular,
+    color: colors.white,
+  },
+  conditionText: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: fonts.regular,
+    color: colors.text,
+  },
+  camera: {
+    flex: 1,
+    marginTop: 14,
+    borderRadius: 20,
+    overflow: 'hidden',
+    backgroundColor: colors.cardSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cameraText: {
+    fontSize: 15,
+    fontFamily: fonts.regular,
+    color: colors.subText,
+  },
+  cameraSub: {
+    marginTop: 6,
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.subText,
+  },
+  bottom: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  left: {
+    width: 60,
+    textAlign: 'center',
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.subText,
+  },
+  shutter: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 4,
+    borderColor: colors.point,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  shutterInner: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.point,
+  },
+  flip: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
