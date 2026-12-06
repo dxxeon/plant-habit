@@ -21,7 +21,6 @@ export default function NewHabit() {
     setPlantCount(plants.length);
   }
 
-  // 탭이 보일 때마다 지금 키우는 식물 수를 다시 센다.
   useFocusEffect(useCallback(function () {
     load();
   }, []));
@@ -39,7 +38,7 @@ export default function NewHabit() {
       return;
     }
 
-    // Gemini로 포토 가이드와 인증 기준을 만든다. 실패하면 기본 가이드를 쓴다.
+    // 포토 가이드 생성
     setLoading(true);
     askGuide(name.trim())
       .then(function (guide) {
@@ -53,7 +52,7 @@ export default function NewHabit() {
   }
 
   async function savePlant(dayNumber, photoGuide, checkItems) {
-    // 꽃 3종 중 하나를 무작위로 배정한다. (꽃이 필 때까지 비밀)
+    // 랜덤 꽃 배정
     var flowerType = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
 
     var newPlant = {
@@ -76,7 +75,6 @@ export default function NewHabit() {
     plants.push(newPlant);
     await saveData('plants', plants);
 
-    // 입력칸을 비우고 정원으로 이동
     setName('');
     setDays('');
     setPerDay(1);
@@ -85,7 +83,6 @@ export default function NewHabit() {
   }
 
   return (
-    // 숫자 키패드에는 닫기 버튼이 없어서, 화면 빈 곳을 누르면 키보드를 닫는다.
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <View style={styles.container}>
       <View style={styles.header}>

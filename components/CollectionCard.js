@@ -3,8 +3,6 @@ import DayBadge from './DayBadge';
 import { flowers } from '../data/flowers';
 import { colors, fonts } from '../data/colors';
 
-// 도감 카드: 꽃 그림이 카드를 채우고, 아래에 꽃 이름·습관 이름·기간을 얹는다.
-// props: item(수집한 꽃), onPress
 export default function CollectionCard(props) {
   var flower = flowers[props.item.flowerType];
 

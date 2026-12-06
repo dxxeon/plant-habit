@@ -6,13 +6,11 @@ import { flowers } from '../data/flowers';
 import { dotDate } from '../lib/growth';
 import { colors, fonts } from '../data/colors';
 
-// 도감 상세: 도감 탭에서 params로 넘겨받은 꽃 정보를 보여준다.
 export default function Detail() {
   const mydata = useLocalSearchParams();
   var item = JSON.parse(mydata.token);
   var flower = flowers[item.flowerType];
 
-  // 아래 표에 보여줄 줄
   var rows = [
     { label: '하루 인증 횟수', value: item.perDay + '회' },
     { label: '심은 날', value: dotDate(item.plantedAt) },

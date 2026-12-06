@@ -11,7 +11,7 @@ import { todayString, todayCount, waterPlant } from '../lib/growth';
 import { conditions } from '../data/conditions';
 import { colors, fonts } from '../data/colors';
 
-var cam;  // 카메라 (CameraView의 ref로 받는다)
+var cam;
 
 export default function Verify() {
   const mydata = useLocalSearchParams();
@@ -21,8 +21,8 @@ export default function Verify() {
   const [facing, setFacing] = useState('back');
   const [permission, requestPermission] = useCameraPermissions();
   const [photo, setPhoto] = useState(null);
-  const [judging, setJudging] = useState(false);   // AI 판정 기다리는 중
-  const [result, setResult] = useState(null);      // { type: 'success' | 'fail', reason }
+  const [judging, setJudging] = useState(false);
+  const [result, setResult] = useState(null);
 
   async function load() {
     var plants = await loadData('plants', []);
@@ -33,7 +33,7 @@ export default function Verify() {
     }
     setRecords(await loadData('records', {}));
 
-    // 오늘의 조건: 하루에 1개만 뽑아서 저장해 둔다.
+    // 오늘의 조건
     var today = todayString();
     var saved = await loadData('condition', null);
     if (saved == null || saved.date != today) {
@@ -48,19 +48,18 @@ export default function Verify() {
     load();
   }, []);
 
-  // 사진 찍기 (Gemini에 보내려고 base64로, 용량을 줄이려고 quality 0.3)
+  // 촬영
   async function takePict() {
     var picture = await cam.takePictureAsync({ base64: true, quality: 0.3 });
     setPhoto(picture);
     judge(picture.base64);
   }
 
-  // Gemini에 사진을 보내 판정한다. verified가 true이고 confidence 0.7 이상이면 성공
+  // AI 판정
   function judge(base64) {
     var finished = false;
     setJudging(true);
 
-    // 10초가 지나도 답이 없으면 재시도 버튼을 보여준다.
     setTimeout(function () {
       if (!finished) {
         finished = true;
@@ -90,22 +89,18 @@ export default function Verify() {
         setJudging(false);
         console.log('판정 실패', error);
         if (error.message == 'limit') {
-          // 요청 한도 초과: 직접 체크 허용
           setResult({ type: 'limit' });
         } else if (error.message == 'gemini') {
-          // Gemini가 에러를 보냄: 이유를 같이 보여준다.
           setResult({ type: 'fail', reason: '판정을 받지 못했어요. (' + error.detail + ')' });
         } else if (error.name == 'SyntaxError') {
-          // 답을 못 읽음: 판정 실패로 처리
           setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
         } else {
-          // 네트워크 오류
           setResult({ type: 'network' });
         }
       });
   }
 
-  // AI 판정이 어려울 때 직접 체크 (습관당 하루 1회까지)
+  // 직접 체크
   async function manualCheck() {
     var today = todayString();
     var savedRecords = await loadData('records', {});
@@ -117,7 +112,7 @@ export default function Verify() {
     success('AI 판정이 어려워 직접 체크로 인증했어요');
   }
 
-  // 인증 성공: 오늘 인증 횟수 +1, 수분과 성장 포인트를 올려서 저장한다.
+  // 인증 성공
   async function success(reason) {
     var today = todayString();
     var savedRecords = await loadData('records', {});
@@ -138,7 +133,7 @@ export default function Verify() {
       }
     }
 
-    // 기간을 끝까지 지켰으면 정원에서 빼고 도감에 넣는다. (자리가 하나 빈다)
+    // 도감 수집
     if (event != null && event.type == 'collect') {
       var collection = await loadData('collection', []);
       collection.push({
@@ -168,7 +163,7 @@ export default function Verify() {
     setResult({ type: 'success', reason: reason, count: count, event: event });
   }
 
-  // 정원으로 돌아간다. 단계가 바뀌었으면 성장 축하 모달을 띄우도록 params로 넘긴다.
+  // 정원으로
   function goGarden() {
     if (result.event == null) {
       router.navigate('/');
@@ -178,12 +173,12 @@ export default function Verify() {
       type: result.event.type,
       stage: result.event.stage,
       plant: plant,
-      time: Date.now(),   // 매번 다른 값이 되도록
+      time: Date.now(),
     };
     router.navigate({ pathname: '/', params: { event: JSON.stringify(event) } });
   }
 
-  // 다시 찍기: 결과를 지우고 카메라로 돌아간다.
+  // 다시 찍기
   function retake() {
     setResult(null);
     setPhoto(null);

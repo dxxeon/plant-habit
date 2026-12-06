@@ -1,9 +1,6 @@
 import { View, TouchableOpacity } from 'react-native';
 import { colors } from '../data/colors';
 
-// 모달 틀: 화면 위에 어두운 배경을 깔고 가운데(또는 아래)에 상자를 띄운다.
-// 화면에서 조건부 렌더링으로 보여준다. {show ? <ModalBox>...</ModalBox> : null}
-// props: children, onClose(배경을 누르면 실행, 없으면 안 닫힘), bottom(true면 아래에서 올라온 시트)
 export default function ModalBox(props) {
   return (
     <View style={{

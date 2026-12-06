@@ -20,7 +20,7 @@ export default function Garden() {
   const [growth, setGrowth] = useState(null);
   const mydata = useLocalSearchParams();
 
-  // 인증 화면에서 성장 소식(event)을 받으면 성장 축하 모달을 띄운다.
+  // 성장 축하 모달
   useEffect(function () {
     if (mydata.event) {
       setGrowth(JSON.parse(mydata.event));
@@ -28,7 +28,7 @@ export default function Garden() {
   }, [mydata.event]);
 
   async function load() {
-    // 처음 실행했거나 data/demo.js의 DATA_VERSION이 바뀌었으면 시연 데이터로 다시 채운다.
+    // 시연 데이터 채우기
     var version = await loadData('dataVersion', 0);
     if (version != DATA_VERSION) {
       var demo = makeDemo();
@@ -41,7 +41,7 @@ export default function Garden() {
     var saved = await loadData('plants', []);
     var savedRecords = await loadData('records', {});
 
-    // 마지막 접속일 이후 지난 날만큼 수분을 줄인다.
+    // 수분 감소
     var today = todayString();
     var lastVisit = await loadData('lastVisit', today);
     if (lastVisit != today) {
@@ -54,12 +54,10 @@ export default function Garden() {
     setRecords(savedRecords);
   }
 
-  // 이 탭이 화면에 보일 때마다 다시 불러온다. (습관 등록, 인증 후 돌아왔을 때)
   useFocusEffect(useCallback(function () {
     load();
   }, []));
 
-  // 카드를 넘기면 몇 번째 카드인지 기억한다. (아래 점 표시용)
   function onScrollEnd(event) {
     setPage(Math.round(event.nativeEvent.contentOffset.x / screenWidth));
   }

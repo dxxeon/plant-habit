@@ -5,8 +5,6 @@ import { flowers } from '../data/flowers';
 import { bloomPoint, collectLeft } from '../lib/growth';
 import { colors, fonts } from '../data/colors';
 
-// 성장 축하 모달: 단계 상승, 개화(꽃 공개), 도감 수집, 회복
-// props: event({ type, stage, plant }), onClose
 export default function GrowthModal(props) {
   var plant = props.event.plant;
   var flowerName = flowers[plant.flowerType].name;

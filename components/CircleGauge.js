@@ -1,8 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, fonts } from '../data/colors';
 
-// 아래에서부터 차오르는 원형 게이지
-// props: percent(0~100), value(가운데 글자), label(아래 글자), color(차오르는 색)
 export default function CircleGauge(props) {
   var percent = Math.max(0, Math.min(100, props.percent));
 

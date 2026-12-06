@@ -1,8 +1,6 @@
 import { View, Text } from 'react-native';
 import { colors, fonts } from '../data/colors';
 
-// 기간 배지 "30 DAYS"
-// props: days, large(true면 도감 상세용 큰 배지)
 export default function DayBadge(props) {
   if (props.large) {
     return (

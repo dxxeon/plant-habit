@@ -3,8 +3,6 @@ import { Ionicons } from '@expo/vector-icons';
 import ModalBox from './ModalBox';
 import { colors, fonts } from '../data/colors';
 
-// 인증 결과 모달
-// props: success(true/false), title, sub, reason(AI 판정 근거), buttonText, onPress
 export default function ResultModal(props) {
   return (
     <ModalBox bottom={true}>

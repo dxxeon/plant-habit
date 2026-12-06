@@ -6,14 +6,12 @@ import { colors, fonts } from '../data/colors';
 import { stageNames } from '../data/flowers';
 import { getStage, stagePoints, nextStageLeft, collectLeft, isThirsty } from '../lib/growth';
 
-// 정원 카드 1장: 습관 이름, 식물 그림, 상태 칩, 원형 게이지 3개
-// props: plant, count(오늘 인증 횟수), width(카드 폭)
 export default function PlantCard(props) {
   var plant = props.plant;
   var stage = getStage(plant);
   var points = stagePoints(plant.days);
 
-  // 상태 칩 글자
+  // 상태 칩
   var chipText = '오늘 인증 ' + props.count + '/' + plant.perDay;
   var chipWarning = false;
   if (plant.wilted) {
@@ -26,7 +24,7 @@ export default function PlantCard(props) {
     chipWarning = true;
   }
 
-  // 가운데 게이지: 다음 단계까지 (꽃 단계면 마지막 단계)
+  // 다음 단계 게이지
   var nextValue = '꽃';
   var nextLabel = '마지막 단계';
   var nextPercent = 100;

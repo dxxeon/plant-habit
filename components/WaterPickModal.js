@@ -5,8 +5,6 @@ import PlantImage from './PlantImage';
 import { todayCount, isThirsty } from '../lib/growth';
 import { colors, fonts } from '../data/colors';
 
-// 물 줄 식물 고르기 모달
-// props: plants, records, onPick(plant), onClose
 export default function WaterPickModal(props) {
   return (
     <ModalBox bottom={true} onClose={props.onClose}>
