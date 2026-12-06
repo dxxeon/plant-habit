@@ -21,8 +21,14 @@ export default function Collection() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>식물 도감</Text>
-        <Text style={styles.count}>{collection.length}개 수집</Text>
+        {collection.length > 0 ? <Text style={styles.count}>{collection.length}개 수집</Text> : null}
       </View>
+
+      {collection.length == 0 ? (
+        <View style={styles.emptyBox}>
+          <Text style={styles.empty}>아직 수집한 식물이 없어요</Text>
+        </View>
+      ) : null}
 
       <ScrollView contentContainerStyle={styles.grid}>
         {collection.map(function (item) {
@@ -63,6 +69,16 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: 12,
+    fontFamily: fonts.regular,
+    color: colors.subText,
+  },
+  emptyBox: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  empty: {
+    fontSize: 16,
     fontFamily: fonts.regular,
     color: colors.subText,
   },
