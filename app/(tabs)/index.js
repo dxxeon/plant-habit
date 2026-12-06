@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Text, View, ScrollView, Dimensions, StyleSheet } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import PlantCard from '../../components/PlantCard';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString, todayCount, passDays } from '../../lib/growth';
@@ -39,9 +40,10 @@ export default function Garden() {
     setRecords(savedRecords);
   }
 
-  useEffect(function () {
+  // 이 탭이 화면에 보일 때마다 다시 불러온다. (습관 등록, 인증 후 돌아왔을 때)
+  useFocusEffect(useCallback(function () {
     load();
-  }, []);
+  }, []));
 
   // 카드를 넘기면 몇 번째 카드인지 기억한다. (아래 점 표시용)
   function onScrollEnd(event) {
