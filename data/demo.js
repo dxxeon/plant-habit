@@ -1,5 +1,9 @@
 import { todayString, daysAgo } from '../lib/growth';
 
+// 데이터 버전: 이 숫자를 바꾸고 앱을 다시 켜면
+// 저장된 식물, 기록, 도감이 모두 지워지고 아래 시연 데이터로 다시 채워진다.
+export var DATA_VERSION = 2;
+
 // 시연용 데이터: 도감에 꽃 1개, 정원에 식물 2개
 // 식물 2는 꽃 피기 1포인트 전 + 오늘 인증 1회 남음 -> 시연 중에 꽃이 핀다.
 export function makeDemo() {

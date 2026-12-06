@@ -7,7 +7,7 @@ import WaterPickModal from '../../components/WaterPickModal';
 import GrowthModal from '../../components/GrowthModal';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString, todayCount, passDays } from '../../lib/growth';
-import { makeDemo } from '../../data/demo';
+import { makeDemo, DATA_VERSION } from '../../data/demo';
 import { colors, fonts } from '../../data/colors';
 
 var screenWidth = Dimensions.get('window').width;
@@ -28,16 +28,17 @@ export default function Garden() {
   }, [mydata.event]);
 
   async function load() {
-    var saved = await loadData('plants', null);
-    // 저장된 데이터가 없으면 (처음 실행) 시연 데이터를 채운다.
-    if (saved == null) {
+    // 처음 실행했거나 data/demo.js의 DATA_VERSION이 바뀌었으면 시연 데이터로 다시 채운다.
+    var version = await loadData('dataVersion', 0);
+    if (version != DATA_VERSION) {
       var demo = makeDemo();
       await saveData('plants', demo.plants);
       await saveData('records', demo.records);
       await saveData('collection', demo.collection);
       await saveData('lastVisit', demo.lastVisit);
-      saved = demo.plants;
+      await saveData('dataVersion', DATA_VERSION);
     }
+    var saved = await loadData('plants', []);
     var savedRecords = await loadData('records', {});
 
     // 마지막 접속일 이후 지난 날만큼 수분을 줄인다.
