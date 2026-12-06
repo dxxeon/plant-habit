@@ -1,16 +1,46 @@
-import { useState } from 'react';
-import { Text, View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { useState, useCallback } from 'react';
+import { Text, View, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { loadData } from '../../lib/storage';
 import { colors, fonts } from '../../data/colors';
+
+var MAX_PLANTS = 3;
 
 export default function NewHabit() {
   const [name, setName] = useState('');
   const [days, setDays] = useState('');
   const [perDay, setPerDay] = useState(1);
+  const [plantCount, setPlantCount] = useState(0);
+
+  async function load() {
+    var plants = await loadData('plants', []);
+    setPlantCount(plants.length);
+  }
+
+  // 탭이 보일 때마다 지금 키우는 식물 수를 다시 센다.
+  useFocusEffect(useCallback(function () {
+    load();
+  }, []));
+
+  var isFull = plantCount >= MAX_PLANTS;
+
+  function plant() {
+    var dayNumber = parseInt(days);
+    if (name.trim() == '') {
+      Alert.alert('습관 이름을 입력해주세요');
+      return;
+    }
+    if (isNaN(dayNumber) || dayNumber < 7 || dayNumber > 60) {
+      Alert.alert('기간은 7일부터 60일까지 입력할 수 있어요');
+      return;
+    }
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>새 습관 심기</Text>
+        <Text style={styles.hint}>남은 자리 {MAX_PLANTS - plantCount}개</Text>
       </View>
 
       <Text style={styles.label}>습관 이름</Text>
@@ -54,7 +84,12 @@ export default function NewHabit() {
 
       <View style={{ flex: 1 }} />
 
-      <TouchableOpacity style={styles.button}>
+      {isFull ? <Text style={styles.full}>식물은 3개까지 키울 수 있어요</Text> : null}
+      <TouchableOpacity
+        style={[styles.button, isFull ? { backgroundColor: colors.disabled } : null]}
+        disabled={isFull}
+        onPress={plant}
+      >
         <Text style={styles.buttonText}>씨앗 심기</Text>
       </TouchableOpacity>
     </View>
@@ -124,6 +159,13 @@ const styles = StyleSheet.create({
     height: 44,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  full: {
+    textAlign: 'center',
+    marginBottom: 10,
+    fontSize: 13,
+    fontFamily: fonts.regular,
+    color: colors.warning,
   },
   button: {
     height: 52,
