@@ -139,6 +139,21 @@ export default function Verify() {
     setResult({ type: 'success', reason: reason, count: count, event: event });
   }
 
+  // 정원으로 돌아간다. 단계가 바뀌었으면 성장 축하 모달을 띄우도록 params로 넘긴다.
+  function goGarden() {
+    if (result.event == null) {
+      router.navigate('/');
+      return;
+    }
+    var event = {
+      type: result.event.type,
+      stage: result.event.stage,
+      plant: plant,
+      time: Date.now(),   // 매번 다른 값이 되도록
+    };
+    router.navigate({ pathname: '/', params: { event: JSON.stringify(event) } });
+  }
+
   // 다시 찍기: 결과를 지우고 카메라로 돌아간다.
   function retake() {
     setResult(null);
@@ -228,7 +243,7 @@ export default function Verify() {
           sub={plant.name + ' · 오늘 ' + result.count + '/' + plant.perDay + (result.count >= plant.perDay ? ' 완료' : '')}
           reason={result.reason}
           buttonText="정원으로"
-          onPress={function () { router.navigate('/'); }}
+          onPress={goGarden}
         />
       ) : null}
 

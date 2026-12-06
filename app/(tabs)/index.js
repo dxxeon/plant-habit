@@ -1,9 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Text, View, ScrollView, Dimensions, TouchableOpacity, StyleSheet } from 'react-native';
-import { useFocusEffect, router } from 'expo-router';
+import { useFocusEffect, router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import PlantCard from '../../components/PlantCard';
 import WaterPickModal from '../../components/WaterPickModal';
+import GrowthModal from '../../components/GrowthModal';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString, todayCount, passDays } from '../../lib/growth';
 import { makeDemo } from '../../data/demo';
@@ -16,6 +17,15 @@ export default function Garden() {
   const [records, setRecords] = useState({});
   const [page, setPage] = useState(0);
   const [showPick, setShowPick] = useState(false);
+  const [growth, setGrowth] = useState(null);
+  const mydata = useLocalSearchParams();
+
+  // 인증 화면에서 성장 소식(event)을 받으면 성장 축하 모달을 띄운다.
+  useEffect(function () {
+    if (mydata.event) {
+      setGrowth(JSON.parse(mydata.event));
+    }
+  }, [mydata.event]);
 
   async function load() {
     var saved = await loadData('plants', null);
@@ -53,11 +63,19 @@ export default function Garden() {
     setPage(Math.round(event.nativeEvent.contentOffset.x / screenWidth));
   }
 
+  var growthModal = null;
+  if (growth != null) {
+    growthModal = <GrowthModal event={growth} onClose={function () { setGrowth(null); }} />;
+  }
+
   if (plants.length == 0) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={styles.empty}>아직 심은 식물이 없어요</Text>
-        <Text style={styles.emptySub}>습관 등록 탭에서 씨앗을 심어보세요</Text>
+      <View style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={styles.empty}>아직 심은 식물이 없어요</Text>
+          <Text style={styles.emptySub}>습관 등록 탭에서 씨앗을 심어보세요</Text>
+        </View>
+        {growthModal}
       </View>
     );
   }
@@ -91,6 +109,8 @@ export default function Garden() {
           }}
         />
       ) : null}
+
+      {growthModal}
     </View>
   );
 }
