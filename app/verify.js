@@ -7,7 +7,7 @@ import ModalBox from '../components/ModalBox';
 import ResultModal from '../components/ResultModal';
 import { loadData, saveData } from '../lib/storage';
 import { askVerify } from '../lib/gemini';
-import { todayString, todayCount } from '../lib/growth';
+import { todayString, todayCount, waterPlant } from '../lib/growth';
 import { conditions } from '../data/conditions';
 import { colors, fonts } from '../data/colors';
 
@@ -62,7 +62,7 @@ export default function Verify() {
       .then(function (answer) {
         setJudging(false);
         if (answer.verified && answer.confidence >= 0.7) {
-          setResult({ type: 'success', reason: answer.reason });
+          success(answer.reason);
         } else {
           setResult({ type: 'fail', reason: answer.reason });
         }
@@ -72,6 +72,31 @@ export default function Verify() {
         setJudging(false);
         setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
       });
+  }
+
+  // 인증 성공: 오늘 인증 횟수 +1, 수분과 성장 포인트를 올려서 저장한다.
+  async function success(reason) {
+    var today = todayString();
+    var savedRecords = await loadData('records', {});
+    if (savedRecords[today] == undefined) {
+      savedRecords[today] = {};
+    }
+    var count = (savedRecords[today][plant.id] || 0) + 1;
+    savedRecords[today][plant.id] = count;
+    await saveData('records', savedRecords);
+
+    var plants = await loadData('plants', []);
+    var event = null;
+    for (var i = 0; i < plants.length; i++) {
+      if (plants[i].id == plant.id) {
+        event = waterPlant(plants[i], count);
+        setPlant(plants[i]);
+      }
+    }
+    await saveData('plants', plants);
+
+    setRecords(savedRecords);
+    setResult({ type: 'success', reason: reason, count: count, event: event });
   }
 
   // 다시 찍기: 결과를 지우고 카메라로 돌아간다.
@@ -158,7 +183,7 @@ export default function Verify() {
         <ResultModal
           success={true}
           title="인증 성공!"
-          sub={plant.name}
+          sub={plant.name + ' · 오늘 ' + result.count + '/' + plant.perDay + (result.count >= plant.perDay ? ' 완료' : '')}
           reason={result.reason}
           buttonText="정원으로"
           onPress={function () { router.navigate('/'); }}
