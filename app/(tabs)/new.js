@@ -4,6 +4,7 @@ import { useFocusEffect, router } from 'expo-router';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString } from '../../lib/growth';
 import { flowerTypes } from '../../data/flowers';
+import { askGuide } from '../../lib/gemini';
 import { colors, fonts } from '../../data/colors';
 
 var MAX_PLANTS = 3;
@@ -13,6 +14,7 @@ export default function NewHabit() {
   const [days, setDays] = useState('');
   const [perDay, setPerDay] = useState(1);
   const [plantCount, setPlantCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   async function load() {
     var plants = await loadData('plants', []);
@@ -26,7 +28,7 @@ export default function NewHabit() {
 
   var isFull = plantCount >= MAX_PLANTS;
 
-  async function plant() {
+  function plant() {
     var dayNumber = parseInt(days);
     if (name.trim() == '') {
       Alert.alert('습관 이름을 입력해주세요');
@@ -37,6 +39,19 @@ export default function NewHabit() {
       return;
     }
 
+    // Gemini로 포토 가이드와 인증 기준을 만든다. 실패하면 기본 가이드를 쓴다.
+    setLoading(true);
+    askGuide(name.trim())
+      .then(function (guide) {
+        savePlant(dayNumber, guide.photoGuide, guide.checkItems);
+      })
+      .catch(function (error) {
+        console.log('가이드 생성 실패', error);
+        savePlant(dayNumber, '습관을 하는 모습을 찍어주세요', [name.trim()]);
+      });
+  }
+
+  async function savePlant(dayNumber, photoGuide, checkItems) {
     // 꽃 3종 중 하나를 무작위로 배정한다. (꽃이 필 때까지 비밀)
     var flowerType = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
 
@@ -52,8 +67,8 @@ export default function NewHabit() {
       recoverCount: 0,
       wiltCount: 0,
       plantedAt: todayString(),
-      photoGuide: '습관을 하는 모습을 찍어주세요',
-      checkItems: [name.trim()],
+      photoGuide: photoGuide,
+      checkItems: checkItems,
     };
 
     var plants = await loadData('plants', []);
@@ -64,6 +79,7 @@ export default function NewHabit() {
     setName('');
     setDays('');
     setPerDay(1);
+    setLoading(false);
     router.navigate('/');
   }
 
@@ -117,11 +133,11 @@ export default function NewHabit() {
 
       {isFull ? <Text style={styles.full}>식물은 3개까지 키울 수 있어요</Text> : null}
       <TouchableOpacity
-        style={[styles.button, isFull ? { backgroundColor: colors.disabled } : null]}
-        disabled={isFull}
+        style={[styles.button, isFull || loading ? { backgroundColor: colors.disabled } : null]}
+        disabled={isFull || loading}
         onPress={plant}
       >
-        <Text style={styles.buttonText}>씨앗 심기</Text>
+        <Text style={styles.buttonText}>{loading ? '씨앗 심는 중...' : '씨앗 심기'}</Text>
       </TouchableOpacity>
     </View>
   );
