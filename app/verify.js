@@ -57,9 +57,24 @@ export default function Verify() {
 
   // Gemini에 사진을 보내 판정한다. verified가 true이고 confidence 0.7 이상이면 성공
   function judge(base64) {
+    var finished = false;
     setJudging(true);
+
+    // 10초가 지나도 답이 없으면 재시도 버튼을 보여준다.
+    setTimeout(function () {
+      if (!finished) {
+        finished = true;
+        setJudging(false);
+        setResult({ type: 'network' });
+      }
+    }, 10000);
+
     askVerify(base64, plant, condition)
       .then(function (answer) {
+        if (finished) {
+          return;
+        }
+        finished = true;
         setJudging(false);
         if (answer.verified && answer.confidence >= 0.7) {
           success(answer.reason);
@@ -68,10 +83,35 @@ export default function Verify() {
         }
       })
       .catch(function (error) {
-        console.log('판정 실패', error);
+        if (finished) {
+          return;
+        }
+        finished = true;
         setJudging(false);
-        setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
+        console.log('판정 실패', error);
+        if (error.message == 'limit') {
+          // 요청 한도 초과: 직접 체크 허용
+          setResult({ type: 'limit' });
+        } else if (error.message == 'parse' || error.name == 'SyntaxError') {
+          // 답을 못 읽음: 판정 실패로 처리
+          setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
+        } else {
+          // 네트워크 오류
+          setResult({ type: 'network' });
+        }
       });
+  }
+
+  // AI 판정이 어려울 때 직접 체크 (습관당 하루 1회까지)
+  async function manualCheck() {
+    var today = todayString();
+    var savedRecords = await loadData('records', {});
+    if (savedRecords[today] == undefined) {
+      savedRecords[today] = {};
+    }
+    savedRecords[today]['manual-' + plant.id] = true;
+    await saveData('records', savedRecords);
+    success('AI 판정이 어려워 직접 체크로 인증했어요');
   }
 
   // 인증 성공: 오늘 인증 횟수 +1, 수분과 성장 포인트를 올려서 저장한다.
@@ -110,6 +150,8 @@ export default function Verify() {
   }
 
   var left = plant.perDay - todayCount(records, plant.id);
+  var todayRecord = records[todayString()] || {};
+  var manualUsed = todayRecord['manual-' + plant.id] == true;
 
   return (
     <View style={styles.container}>
@@ -187,6 +229,39 @@ export default function Verify() {
           reason={result.reason}
           buttonText="정원으로"
           onPress={function () { router.navigate('/'); }}
+        />
+      ) : null}
+
+      {result != null && result.type == 'limit' ? (
+        manualUsed ? (
+          <ResultModal
+            success={false}
+            title="AI 판정이 잠시 어려워요"
+            sub="직접 체크는 오늘 이미 사용했어요. 잠시 후 다시 시도해주세요."
+            buttonText="정원으로"
+            onPress={function () { router.navigate('/'); }}
+          />
+        ) : (
+          <ResultModal
+            success={false}
+            title="AI 판정이 잠시 어려워요"
+            sub="오늘은 직접 체크로 인증할 수 있어요 (습관당 하루 1회)"
+            buttonText="직접 체크하기"
+            onPress={manualCheck}
+          />
+        )
+      ) : null}
+
+      {result != null && result.type == 'network' ? (
+        <ResultModal
+          success={false}
+          title="연결이 원활하지 않아요"
+          sub="인터넷 연결을 확인하고 다시 시도해주세요"
+          buttonText="다시 시도"
+          onPress={function () {
+            setResult(null);
+            judge(photo.base64);
+          }}
         />
       ) : null}
 
