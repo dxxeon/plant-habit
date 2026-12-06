@@ -1,17 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, View, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { loadData, saveData } from '../lib/storage';
 import { todayString, todayCount } from '../lib/growth';
 import { conditions } from '../data/conditions';
 import { colors, fonts } from '../data/colors';
+
+var cam;  // 카메라 (CameraView의 ref로 받는다)
 
 export default function Verify() {
   const mydata = useLocalSearchParams();
   const [plant, setPlant] = useState(null);
   const [records, setRecords] = useState({});
   const [condition, setCondition] = useState('');
+  const [facing, setFacing] = useState('back');
+  const [permission, requestPermission] = useCameraPermissions();
+  const [photo, setPhoto] = useState(null);
 
   async function load() {
     var plants = await loadData('plants', []);
@@ -37,7 +43,13 @@ export default function Verify() {
     load();
   }, []);
 
-  if (plant == null) {
+  // 사진 찍기 (Gemini에 보내려고 base64로, 용량을 줄이려고 quality 0.3)
+  async function takePict() {
+    var result = await cam.takePictureAsync({ base64: true, quality: 0.3 });
+    setPhoto(result);
+  }
+
+  if (plant == null || !permission) {
     return <View style={styles.container} />;
   }
 
@@ -74,17 +86,33 @@ export default function Verify() {
         <Text style={styles.conditionText}>{condition}</Text>
       </View>
 
-      <View style={styles.camera}>
-        <Text style={styles.cameraText}>[카메라 미리보기]</Text>
-        <Text style={styles.cameraSub}>갤러리 업로드는 지원하지 않아요</Text>
-      </View>
+      {permission.granted ? (
+        <View style={styles.camera}>
+          {photo == null ? (
+            <CameraView style={{ flex: 1, width: '100%' }} facing={facing} ref={function (r) { cam = r; }} />
+          ) : (
+            <Image source={{ uri: photo.uri }} style={{ flex: 1, width: '100%' }} />
+          )}
+        </View>
+      ) : (
+        <View style={styles.camera}>
+          <Text style={styles.cameraText}>카메라 권한이 필요해요</Text>
+          <Text style={styles.cameraSub}>갤러리 업로드는 지원하지 않아요</Text>
+          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+            <Text style={{ color: colors.white, fontFamily: fonts.regular }}>권한 허용하기</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.bottom}>
         <Text style={styles.left}>남은 인증{'\n'}{left}회</Text>
-        <TouchableOpacity style={styles.shutter}>
+        <TouchableOpacity style={styles.shutter} onPress={takePict} disabled={!permission.granted || photo != null}>
           <View style={styles.shutterInner} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.flip}>
+        <TouchableOpacity
+          style={styles.flip}
+          onPress={function () { setFacing(facing == 'back' ? 'front' : 'back'); }}
+        >
           <Ionicons name="camera-reverse-outline" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
@@ -192,6 +220,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fonts.regular,
     color: colors.subText,
+  },
+  permissionButton: {
+    marginTop: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: colors.point,
   },
   bottom: {
     flexDirection: 'row',
