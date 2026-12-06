@@ -1,7 +1,9 @@
 import { useState, useCallback } from 'react';
-import { Text, View, ScrollView, Dimensions, StyleSheet } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { Text, View, ScrollView, Dimensions, TouchableOpacity, StyleSheet } from 'react-native';
+import { useFocusEffect, router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import PlantCard from '../../components/PlantCard';
+import WaterPickModal from '../../components/WaterPickModal';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString, todayCount, passDays } from '../../lib/growth';
 import { makeDemo } from '../../data/demo';
@@ -13,6 +15,7 @@ export default function Garden() {
   const [plants, setPlants] = useState([]);
   const [records, setRecords] = useState({});
   const [page, setPage] = useState(0);
+  const [showPick, setShowPick] = useState(false);
 
   async function load() {
     var saved = await loadData('plants', null);
@@ -72,6 +75,22 @@ export default function Garden() {
           return <View key={plant.id} style={index == page ? styles.dotOn : styles.dot} />;
         })}
       </View>
+
+      <TouchableOpacity style={styles.waterButton} onPress={function () { setShowPick(true); }}>
+        <Ionicons name="water" size={28} color={colors.white} />
+      </TouchableOpacity>
+
+      {showPick ? (
+        <WaterPickModal
+          plants={plants}
+          records={records}
+          onClose={function () { setShowPick(false); }}
+          onPick={function (plant) {
+            setShowPick(false);
+            router.push({ pathname: '/verify', params: { id: plant.id } });
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -98,6 +117,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: 20,
+  },
+  waterButton: {
+    position: 'absolute',
+    right: 20,
+    bottom: 40,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.point,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   dot: {
     width: 6,
