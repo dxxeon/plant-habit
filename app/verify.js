@@ -127,13 +127,39 @@ export default function Verify() {
 
     var plants = await loadData('plants', []);
     var event = null;
+    var changed = null;
     for (var i = 0; i < plants.length; i++) {
       if (plants[i].id == plant.id) {
         event = waterPlant(plants[i], count);
-        setPlant(plants[i]);
+        changed = plants[i];
       }
     }
+
+    // 기간을 끝까지 지켰으면 정원에서 빼고 도감에 넣는다. (자리가 하나 빈다)
+    if (event != null && event.type == 'collect') {
+      var collection = await loadData('collection', []);
+      collection.push({
+        id: changed.id,
+        name: changed.name,
+        days: changed.days,
+        perDay: changed.perDay,
+        flowerType: changed.flowerType,
+        plantedAt: changed.plantedAt,
+        collectedAt: today,
+        wiltCount: changed.wiltCount,
+      });
+      await saveData('collection', collection);
+      var remain = [];
+      for (var j = 0; j < plants.length; j++) {
+        if (plants[j].id != changed.id) {
+          remain.push(plants[j]);
+        }
+      }
+      plants = remain;
+    }
+
     await saveData('plants', plants);
+    setPlant(changed);
 
     setRecords(savedRecords);
     setResult({ type: 'success', reason: reason, count: count, event: event });
