@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Text, View, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { Text, View, TextInput, TouchableOpacity, TouchableWithoutFeedback, Keyboard, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString } from '../../lib/growth';
@@ -84,6 +84,8 @@ export default function NewHabit() {
   }
 
   return (
+    // 숫자 키패드에는 닫기 버튼이 없어서, 화면 빈 곳을 누르면 키보드를 닫는다.
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>새 습관 심기</Text>
@@ -140,6 +142,7 @@ export default function NewHabit() {
         <Text style={styles.buttonText}>{loading ? '씨앗 심는 중...' : '씨앗 심기'}</Text>
       </TouchableOpacity>
     </View>
+    </TouchableWithoutFeedback>
   );
 }
 
