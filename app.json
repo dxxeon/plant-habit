@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "scheme": "planthabit",
+    "plugins": [
+      "expo-router"
+    ],
+    "name": "plant habit",
+    "slug": "plant-habit"
+  }
+}
