@@ -3,7 +3,10 @@ import { Text, View, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import ModalBox from '../components/ModalBox';
+import ResultModal from '../components/ResultModal';
 import { loadData, saveData } from '../lib/storage';
+import { askVerify } from '../lib/gemini';
 import { todayString, todayCount } from '../lib/growth';
 import { conditions } from '../data/conditions';
 import { colors, fonts } from '../data/colors';
@@ -18,6 +21,8 @@ export default function Verify() {
   const [facing, setFacing] = useState('back');
   const [permission, requestPermission] = useCameraPermissions();
   const [photo, setPhoto] = useState(null);
+  const [judging, setJudging] = useState(false);   // AI 판정 기다리는 중
+  const [result, setResult] = useState(null);      // { type: 'success' | 'fail', reason }
 
   async function load() {
     var plants = await loadData('plants', []);
@@ -45,8 +50,34 @@ export default function Verify() {
 
   // 사진 찍기 (Gemini에 보내려고 base64로, 용량을 줄이려고 quality 0.3)
   async function takePict() {
-    var result = await cam.takePictureAsync({ base64: true, quality: 0.3 });
-    setPhoto(result);
+    var picture = await cam.takePictureAsync({ base64: true, quality: 0.3 });
+    setPhoto(picture);
+    judge(picture.base64);
+  }
+
+  // Gemini에 사진을 보내 판정한다. verified가 true이고 confidence 0.7 이상이면 성공
+  function judge(base64) {
+    setJudging(true);
+    askVerify(base64, plant, condition)
+      .then(function (answer) {
+        setJudging(false);
+        if (answer.verified && answer.confidence >= 0.7) {
+          setResult({ type: 'success', reason: answer.reason });
+        } else {
+          setResult({ type: 'fail', reason: answer.reason });
+        }
+      })
+      .catch(function (error) {
+        console.log('판정 실패', error);
+        setJudging(false);
+        setResult({ type: 'fail', reason: '판정 결과를 읽지 못했어요. 다시 찍어주세요.' });
+      });
+  }
+
+  // 다시 찍기: 결과를 지우고 카메라로 돌아간다.
+  function retake() {
+    setResult(null);
+    setPhoto(null);
   }
 
   if (plant == null || !permission) {
@@ -116,6 +147,34 @@ export default function Verify() {
           <Ionicons name="camera-reverse-outline" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
+
+      {judging ? (
+        <ModalBox>
+          <Text style={styles.judging}>AI가 사진을 보고 있어요...</Text>
+        </ModalBox>
+      ) : null}
+
+      {result != null && result.type == 'success' ? (
+        <ResultModal
+          success={true}
+          title="인증 성공!"
+          sub={plant.name}
+          reason={result.reason}
+          buttonText="정원으로"
+          onPress={function () { router.navigate('/'); }}
+        />
+      ) : null}
+
+      {result != null && result.type == 'fail' ? (
+        <ResultModal
+          success={false}
+          title="다시 찍어볼까요?"
+          sub={plant.name}
+          reason={result.reason}
+          buttonText="다시 찍기"
+          onPress={retake}
+        />
+      ) : null}
     </View>
   );
 }
@@ -220,6 +279,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fonts.regular,
     color: colors.subText,
+  },
+  judging: {
+    paddingVertical: 20,
+    textAlign: 'center',
+    fontSize: 16,
+    fontFamily: fonts.regular,
+    color: colors.text,
   },
   permissionButton: {
     marginTop: 14,
