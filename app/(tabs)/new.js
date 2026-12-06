@@ -1,7 +1,9 @@
 import { useState, useCallback } from 'react';
 import { Text, View, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { useFocusEffect } from 'expo-router';
-import { loadData } from '../../lib/storage';
+import { useFocusEffect, router } from 'expo-router';
+import { loadData, saveData } from '../../lib/storage';
+import { todayString } from '../../lib/growth';
+import { flowerTypes } from '../../data/flowers';
 import { colors, fonts } from '../../data/colors';
 
 var MAX_PLANTS = 3;
@@ -24,7 +26,7 @@ export default function NewHabit() {
 
   var isFull = plantCount >= MAX_PLANTS;
 
-  function plant() {
+  async function plant() {
     var dayNumber = parseInt(days);
     if (name.trim() == '') {
       Alert.alert('습관 이름을 입력해주세요');
@@ -34,6 +36,35 @@ export default function NewHabit() {
       Alert.alert('기간은 7일부터 60일까지 입력할 수 있어요');
       return;
     }
+
+    // 꽃 3종 중 하나를 무작위로 배정한다. (꽃이 필 때까지 비밀)
+    var flowerType = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+
+    var newPlant = {
+      id: String(Date.now()),
+      name: name.trim(),
+      days: dayNumber,
+      perDay: perDay,
+      flowerType: flowerType,
+      water: 60,
+      points: 0,
+      wilted: false,
+      recoverCount: 0,
+      wiltCount: 0,
+      plantedAt: todayString(),
+      photoGuide: '습관을 하는 모습을 찍어주세요',
+      checkItems: [name.trim()],
+    };
+
+    var plants = await loadData('plants', []);
+    plants.push(newPlant);
+    await saveData('plants', plants);
+
+    // 입력칸을 비우고 정원으로 이동
+    setName('');
+    setDays('');
+    setPerDay(1);
+    router.navigate('/');
   }
 
   return (
