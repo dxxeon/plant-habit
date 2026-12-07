@@ -1,22 +1,22 @@
 import { todayString, daysAgo } from '../lib/growth';
 
 // 숫자를 바꾸면 시연 데이터로 초기화
-export var DATA_VERSION = 2;
+export var DATA_VERSION = 3;
 
 // 시연 데이터
 export function makeDemo() {
   var plant1 = {
     id: 'demo-1',
-    name: '물 2L 마시기',
+    name: '물 마시기',
     days: 14,
-    perDay: 2,
+    perDay: 3,
     flowerType: 'tulip',
-    water: 70,
+    water: 0,
     points: 6,
-    wilted: false,
+    wilted: true,
     recoverCount: 0,
-    wiltCount: 0,
-    plantedAt: daysAgo(7),
+    wiltCount: 1,
+    plantedAt: daysAgo(9),
     photoGuide: '물병이나 컵을 들고 찍어주세요',
     checkItems: ['물병', '컵', '텀블러'],
   };
