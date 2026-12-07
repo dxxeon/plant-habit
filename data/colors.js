@@ -17,6 +17,7 @@ export var colors = {
 };
 
 export var fonts = {
-  regular: undefined,
-  bold: undefined,
+  title: 'Paperlogy-SemiBold',     // 제목, 큰 글자, 버튼
+  habit: 'Ownglyph-ParkDahyun',    // 습관 이름
+  regular: 'Paperlogy-Light',      // 나머지
 };

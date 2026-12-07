@@ -102,7 +102,7 @@ export default function NewHabit() {
       <Text style={styles.label}>습관 기간</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <TextInput
-          style={[styles.input, { flex: 1 }]}
+          style={[styles.input, { flex: 1, minWidth: 0 }]}
           placeholder="예: 30"
           placeholderTextColor={colors.subText}
           keyboardType="number-pad"
@@ -159,16 +159,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   label: {
     marginTop: 20,
     marginBottom: 8,
     fontSize: 14,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   input: {
@@ -225,8 +223,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.white,
   },
 });

@@ -13,7 +13,7 @@ export default function DayBadge(props) {
         borderColor: colors.background,
         backgroundColor: colors.point,
       }}>
-        <Text style={{ fontSize: 14, fontWeight: 'bold', fontFamily: fonts.bold, color: colors.white }}>
+        <Text style={{ fontSize: 14, fontFamily: fonts.title, color: colors.white }}>
           {props.days} DAYS
         </Text>
       </View>

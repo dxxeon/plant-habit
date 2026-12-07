@@ -63,8 +63,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   count: {

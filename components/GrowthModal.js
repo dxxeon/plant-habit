@@ -56,8 +56,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     textAlign: 'center',
     fontSize: 22,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   message: {
@@ -78,8 +77,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.white,
   },
 });

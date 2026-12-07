@@ -40,8 +40,7 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 18,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   label: {

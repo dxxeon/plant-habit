@@ -122,8 +122,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     fontSize: 18,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   emptySub: {

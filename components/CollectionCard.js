@@ -51,14 +51,13 @@ const styles = StyleSheet.create({
   },
   flowerName: {
     fontSize: 14,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   habitName: {
     marginTop: 2,
-    fontSize: 12,
-    fontFamily: fonts.regular,
+    fontSize: 16,
+    fontFamily: fonts.habit,
     color: colors.subText,
   },
 });

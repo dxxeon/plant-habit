@@ -38,8 +38,7 @@ const styles = StyleSheet.create({
   title: {
     marginLeft: 8,
     fontSize: 22,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   sub: {
@@ -75,8 +74,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.white,
   },
 });

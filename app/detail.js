@@ -71,14 +71,13 @@ const styles = StyleSheet.create({
   flowerName: {
     marginTop: 20,
     fontSize: 26,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   habitName: {
     marginTop: 4,
-    fontSize: 14,
-    fontFamily: fonts.regular,
+    fontSize: 20,
+    fontFamily: fonts.habit,
     color: colors.subText,
   },
   table: {

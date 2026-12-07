@@ -56,9 +56,8 @@ export default function PlantCard(props) {
 
 const styles = StyleSheet.create({
   name: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontSize: 36,
+    fontFamily: fonts.habit,
     color: colors.text,
     marginBottom: 12,
   },

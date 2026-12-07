@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../data/colors';
+import { colors, fonts } from '../../data/colors';
 
 export default function TabLayout() {
   return (
@@ -9,6 +9,7 @@ export default function TabLayout() {
       tabBarActiveTintColor: colors.point,
       tabBarInactiveTintColor: colors.subText,
       tabBarStyle: { backgroundColor: colors.card },
+      tabBarLabelStyle: { fontFamily: fonts.regular },
     }}>
       <Tabs.Screen name="index" options={{
         title: '홈',

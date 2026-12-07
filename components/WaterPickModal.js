@@ -49,8 +49,7 @@ export default function WaterPickModal(props) {
 const styles = StyleSheet.create({
   title: {
     fontSize: 20,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontFamily: fonts.title,
     color: colors.text,
   },
   sub: {
@@ -80,9 +79,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    fontFamily: fonts.bold,
+    fontSize: 21,
+    fontFamily: fonts.habit,
     color: colors.text,
   },
   state: {
