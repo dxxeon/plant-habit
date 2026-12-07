@@ -1,4 +1,3 @@
-// 색
 
 export var colors = {
   background: '#E9F5DF',   // 바탕
@@ -17,7 +16,6 @@ export var colors = {
   dim: 'rgba(0, 0, 0, 0.45)', // 모달 배경
 };
 
-// 글꼴 (undefined면 기본 글꼴)
 export var fonts = {
   regular: undefined,
   bold: undefined,

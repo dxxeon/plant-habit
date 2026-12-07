@@ -1,6 +1,5 @@
 import { todayString, daysAgo } from '../lib/growth';
 
-// 숫자를 바꾸면 시연 데이터로 초기화
 export var DATA_VERSION = 2;
 
 // 시연 데이터
