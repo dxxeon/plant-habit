@@ -5,7 +5,7 @@ import { loadData, saveData } from '../../lib/storage';
 import { todayString } from '../../lib/growth';
 import { flowerTypes } from '../../data/flowers';
 import { askGuide } from '../../lib/gemini';
-import { colors, fonts } from '../../data/colors';
+import { colors, fonts, screenTop } from '../../data/colors';
 
 var MAX_PLANTS = 3;
 
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: screenTop,
     backgroundColor: colors.background,
   },
   header: {

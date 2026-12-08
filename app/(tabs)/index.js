@@ -8,7 +8,7 @@ import GrowthModal from '../../components/GrowthModal';
 import { loadData, saveData } from '../../lib/storage';
 import { todayString, todayCount, passDays } from '../../lib/growth';
 import { makeDemo, DATA_VERSION } from '../../data/demo';
-import { colors, fonts } from '../../data/colors';
+import { colors, fonts, screenTop } from '../../data/colors';
 
 var screenWidth = Dimensions.get('window').width;
 
@@ -117,7 +117,7 @@ export default function Garden() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: screenTop,
     backgroundColor: colors.background,
   },
   empty: {

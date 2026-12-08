@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import DayBadge from '../components/DayBadge';
 import { flowers } from '../data/flowers';
 import { dotDate } from '../lib/growth';
-import { colors, fonts } from '../data/colors';
+import { colors, fonts, screenTop } from '../data/colors';
 
 export default function Detail() {
   const mydata = useLocalSearchParams();
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: screenTop,
     backgroundColor: colors.background,
   },
   imageBox: {

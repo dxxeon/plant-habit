@@ -3,7 +3,7 @@ import { Text, View, ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import CollectionCard from '../../components/CollectionCard';
 import { loadData } from '../../lib/storage';
-import { colors, fonts } from '../../data/colors';
+import { colors, fonts, screenTop } from '../../data/colors';
 
 export default function Collection() {
   const [collection, setCollection] = useState([]);
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: screenTop,
     paddingBottom: 0,
     backgroundColor: colors.background,
   },

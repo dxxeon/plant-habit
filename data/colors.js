@@ -21,3 +21,6 @@ export var fonts = {
   habit: 'Ownglyph-ParkDahyun',    // 습관 이름
   regular: 'Paperlogy-Light',      // 나머지
 };
+
+// 모든 화면 최상단 여백
+export var screenTop = 76;
