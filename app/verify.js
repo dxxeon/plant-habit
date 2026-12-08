@@ -9,7 +9,7 @@ import { loadData, saveData } from '../lib/storage';
 import { askVerify } from '../lib/gemini';
 import { todayString, todayCount, waterPlant } from '../lib/growth';
 import { conditions } from '../data/conditions';
-import { colors, fonts } from '../data/colors';
+import { colors, fonts, screenTop } from '../data/colors';
 
 var cam;
 
@@ -33,15 +33,16 @@ export default function Verify() {
     }
     setRecords(await loadData('records', {}));
 
-    // 오늘의 조건
-    var today = todayString();
-    var saved = await loadData('condition', null);
-    if (saved == null || saved.date != today) {
-      var text = conditions[Math.floor(Math.random() * conditions.length)];
-      saved = { date: today, text: text };
-      await saveData('condition', saved);
+    pickCondition();
+  }
+
+  // 오늘의 조건 (인증할 때마다 새로 뽑기)
+  function pickCondition() {
+    var next = condition;
+    while (next == condition) {
+      next = conditions[Math.floor(Math.random() * conditions.length)];
     }
-    setCondition(saved.text);
+    setCondition(next);
   }
 
   useEffect(function () {
@@ -182,6 +183,7 @@ export default function Verify() {
   function retake() {
     setResult(null);
     setPhoto(null);
+    pickCondition();
   }
 
   if (plant == null || !permission) {
@@ -322,7 +324,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    paddingTop: 60,
+    paddingTop: screenTop,
     backgroundColor: colors.background,
   },
   header: {
