@@ -1,7 +1,7 @@
 import { todayString, daysAgo } from '../lib/growth';
 
 // 숫자를 바꾸면 시연 데이터로 초기화
-export var DATA_VERSION = 3;
+export var DATA_VERSION = 4;
 
 // 시연 데이터
 export function makeDemo() {
@@ -23,7 +23,7 @@ export function makeDemo() {
 
   var plant2 = {
     id: 'demo-2',
-    name: '아침 스트레칭',
+    name: '독서하기',
     days: 14,
     perDay: 2,
     flowerType: 'rose',
@@ -33,8 +33,8 @@ export function makeDemo() {
     recoverCount: 0,
     wiltCount: 0,
     plantedAt: daysAgo(11),
-    photoGuide: '스트레칭하는 모습이나 요가 매트를 찍어주세요',
-    checkItems: ['요가 매트', '스트레칭 자세', '운동복'],
+    photoGuide: '읽고 있는 책을 펼쳐서 찍어주세요',
+    checkItems: ['책', '펼친 페이지', '전자책 화면'],
   };
 
   var collected = {
